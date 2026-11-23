@@ -58,6 +58,13 @@ echoue "Un tarif ne peut pas exister deux fois pour la même chambre et saison" 
 echoue "Une cotation ne peut pas mélanger une chambre et la saison d'un autre hôtel" honey_hotels \
   "INSERT INTO cotation (id_hotel, id_type_chambre, id_saison, nombre_nuits, total_calcule) SELECT tc.id_hotel, tc.id, s.id, 1, 1 FROM type_chambre tc JOIN saison s ON s.id_hotel <> tc.id_hotel LIMIT 1" "ERROR 1452"
 
+echoue "Une remise d'agence doit être comprise entre 0 et 100 %" honey_hotels \
+  "UPDATE hotel SET remise_agence_pct=120 LIMIT 1" "$CHECK"
+echoue "Un frais d'hôtel ne peut pas être négatif" honey_hotels \
+  "INSERT INTO frais_hotel (id_hotel, libelle, montant) SELECT id, 'Test', -1 FROM hotel LIMIT 1" "$CHECK"
+echoue "L'unité d'un frais d'hôtel doit être connue" honey_hotels \
+  "INSERT INTO frais_hotel (id_hotel, libelle, montant, unite) SELECT id, 'Test', 1, 'semaine' FROM hotel LIMIT 1" "$CHECK"
+
 echo "=== Base Véhicules ==="
 echoue "Un type de véhicule inconnu est refusé" honey_vehicules \
   "INSERT INTO vehicule (id_loueur, modele, categorie, capacite_passagers, climatisation) SELECT id, 'Test', 'Type inconnu', 4, 0 FROM loueur LIMIT 1" "ERROR 1452"
@@ -67,12 +74,18 @@ echoue "Une saison de véhicule ne peut pas finir avant de commencer" honey_vehi
   "UPDATE saison_vehicule SET date_fin=DATE_SUB(date_debut, INTERVAL 1 DAY) LIMIT 1" "$CHECK"
 echoue "Un prix journalier ne peut pas être négatif" honey_vehicules \
   "UPDATE tarif_vehicule SET prix_journalier=-1 LIMIT 1" "$CHECK"
-echoue "Une cotation de véhicule exige un tarif existant" honey_vehicules \
-  "INSERT INTO cotation_vehicule (id_vehicule, id_saison_vehicule, inclus_chauffeur, nombre_jours, nombre_vehicules, total_calcule) SELECT v.id, s.id, 1, 1, 1, 1 FROM vehicule v JOIN saison_vehicule s ON s.id_loueur <> v.id_loueur LIMIT 1" "ERROR 1452"
+echoue "Une cotation de véhicule exige un véhicule existant" honey_vehicules \
+  "INSERT INTO cotation_vehicule (id_vehicule, id_saison_vehicule, inclus_chauffeur, nombre_jours, nombre_vehicules, total_calcule) VALUES (0, 0, 1, 1, 1, 1)" "ERROR 1452"
+echoue "Une formule de véhicule inconnue est refusée" honey_vehicules \
+  "UPDATE tarif_vehicule SET id_formule=999 LIMIT 1" "ERROR 1452"
+echoue "Un même prix de formule ne peut pas être saisi deux fois" honey_vehicules \
+  "INSERT INTO tarif_vehicule (id_vehicule, id_saison_vehicule, id_formule, prix_journalier, inclus_chauffeur) SELECT id_vehicule, id_saison_vehicule, id_formule, 1, inclus_chauffeur FROM tarif_vehicule LIMIT 1" "ERROR 1062"
 
 echo "=== Vues et indépendance ==="
 positif "La vue v_tarifs_hotel renvoie des tarifs" honey_hotels "SELECT COUNT(*) FROM v_tarifs_hotel"
 positif "La vue v_tarifs_vehicule renvoie des tarifs" honey_vehicules "SELECT COUNT(*) FROM v_tarifs_vehicule"
+positif "La vue v_tarifs_vehicule indique la formule" honey_vehicules "SELECT COUNT(*) FROM v_tarifs_vehicule WHERE formule = 'Journalière en ville'"
+valeur "Le prix agence n'est jamais supérieur au prix publié" honey_hotels "SELECT COUNT(*) FROM v_tarifs_hotel WHERE prix_agence_mga > prix_nuitee_mga" 0
 valeur "La base Hôtels ne dépend d'aucune autre base" honey_hotels \
   "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA='honey_hotels' AND REFERENCED_TABLE_SCHEMA IS NOT NULL AND REFERENCED_TABLE_SCHEMA<>'honey_hotels'" 0
 valeur "La base Véhicules ne dépend d'aucune autre base" honey_vehicules \

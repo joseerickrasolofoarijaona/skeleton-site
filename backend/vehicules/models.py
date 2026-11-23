@@ -67,6 +67,11 @@ class TarifVehicule(models.Model):
         db_column="id_saison_vehicule", related_name="tarifs")
     prix_journalier = models.DecimalField(max_digits=12, decimal_places=2)
     inclus_chauffeur = models.BooleanField(default=False)
+    formule = models.ForeignKey(
+        "FormuleVehicule", on_delete=models.DO_NOTHING, db_column="id_formule",
+        default=1, related_name="tarifs")
+    a_partir_de = models.BooleanField(default=False)
+    tout_compris = models.BooleanField(default=False)
 
     class Meta:
         managed = False
@@ -98,6 +103,20 @@ class TypeVehicule(models.Model):
     class Meta:
         managed = False
         db_table = "type_vehicule"
+        ordering = ["ordre", "libelle"]
+
+    def __str__(self):
+        return self.libelle
+
+
+class FormuleVehicule(models.Model):
+    """Formules de location (table formule_vehicule). La formule 1 est « Journalière en ville »."""
+    libelle = models.CharField(max_length=60, unique=True)
+    ordre = models.PositiveSmallIntegerField(default=99)
+
+    class Meta:
+        managed = False
+        db_table = "formule_vehicule"
         ordering = ["ordre", "libelle"]
 
     def __str__(self):

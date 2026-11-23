@@ -1,6 +1,6 @@
 from datetime import date
 
-from django.db.models import Min
+from django.db.models import Min, Q
 from django.shortcuts import render
 
 from .models import Loueur, Vehicule
@@ -47,7 +47,7 @@ def liste_vehicules(request):
         )
 
     vehicules = list(
-        vehicules.annotate(prix_min=Min("tarifs__prix_journalier"))
+        vehicules.annotate(prix_min=Min("tarifs__prix_journalier", filter=Q(tarifs__formule=1)))
     )
 
     actifs = Vehicule.objects.filter(actif=True, loueur__actif=True)

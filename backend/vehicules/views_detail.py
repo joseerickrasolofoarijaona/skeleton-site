@@ -14,7 +14,7 @@ def detail_vehicule(request, pk):
         SaisonVehicule.objects.filter(loueur=vehicule.loueur).order_by("date_debut"))
     prix = {
         (t.saison_id, t.inclus_chauffeur): t.prix_journalier
-        for t in TarifVehicule.objects.filter(vehicule=vehicule)}
+        for t in TarifVehicule.objects.filter(vehicule=vehicule, formule_id=1)}
     grille = [
         {"saison": s, "avec": prix.get((s.id, True)), "sans": prix.get((s.id, False))}
         for s in saisons]

@@ -28,7 +28,7 @@ def calculer_cotation(vehicule, debut, fin, avec_chauffeur, nb_vehicules):
     prix_par_saison = {
         t.saison_id: t.prix_journalier
         for t in TarifVehicule.objects.filter(
-            vehicule=vehicule, inclus_chauffeur=avec_chauffeur)
+            vehicule=vehicule, inclus_chauffeur=avec_chauffeur, formule_id=1)
     }
     option = "avec" if avec_chauffeur else "sans"
 

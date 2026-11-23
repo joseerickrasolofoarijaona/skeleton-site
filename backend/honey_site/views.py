@@ -38,7 +38,7 @@ def recherche_globale(request):
 
         hotels = enrichir_hotels(qs_hotels)[:50]
         vehicules = list(
-            qs_vehicules.annotate(prix_min=Min("tarifs__prix_journalier"))[:50]
+            qs_vehicules.annotate(prix_min=Min("tarifs__prix_journalier", filter=Q(tarifs__formule=1)))[:50]
         )
 
     return render(request, "recherche.html", {

@@ -193,7 +193,7 @@ def enregistrer_prix_vehicules(request, vehicules, saisons):
     try:
         with transaction.atomic(using="vehicules"):
             for v, s, ch, prix in modifications:
-                filtre = {"vehicule": v, "saison": s, "inclus_chauffeur": ch}
+                filtre = {"vehicule": v, "saison": s, "inclus_chauffeur": ch, "formule_id": 1}
                 if prix is None:
                     TarifVehicule.objects.filter(**filtre).delete()
                 else:
@@ -235,7 +235,7 @@ def tarifs_loueur(request, pk):
     prix_post = request.POST if section == "prix" else None
     existants = {
         (t.vehicule_id, t.saison_id, int(t.inclus_chauffeur)): t.prix_journalier
-        for t in TarifVehicule.objects.filter(vehicule__loueur=loueur)}
+        for t in TarifVehicule.objects.filter(vehicule__loueur=loueur, formule_id=1)}
     lignes = []
     for v in vehicules:
         cellules = []
