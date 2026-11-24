@@ -1,3 +1,7 @@
-loueur;ville;telephone;email;modele;type;places;climatisation;saison;date_debut;date_fin;avec_chauffeur;prix_journalier_mga;code_externe_vehicule
-Loueur Modèle Import;Mahajanga;+261 34 00 000 98;contact@exemple.mg;Toyota Prado;4x4;7;oui;Haute saison;2026-07-01;2026-10-31;oui;300000;
-Loueur Modèle Import;Mahajanga;+261 34 00 000 98;contact@exemple.mg;Toyota Prado;4x4;7;oui;Haute saison;2026-07-01;2026-10-31;non;240000;
+﻿loueur;ville;telephone;email;conditions;modele;type;places;climatisation;saison;date_debut;date_fin;formule;avec_chauffeur;a_partir_de;tout_compris;prix_journalier_mga;code_externe_vehicule
+Loueur Modèle Import;Mahajanga;+261 34 00 000 98;contact@exemple.mg;Prix variables, hors carburant (plein / replein);Minibus climatisé;Minibus;9;oui;Toute l'année 2026;2026-01-01;2026-12-31;Journalière en ville;non;non;non;140000;
+Loueur Modèle Import;;;;;Minibus climatisé;Minibus;9;;Toute l'année 2026;2026-01-01;2026-12-31;Hors ville;;oui;non;240000;
+Loueur Modèle Import;;;;;Minibus climatisé;Minibus;9;;Toute l'année 2026;2026-01-01;2026-12-31;Transfert;;non;oui;190000;
+Loueur Modèle Import;;;;;SUV Modèle;SUV;5;oui;Toute l'année 2026;2026-01-01;2026-12-31;Journalière en ville;;non;non;240000;
+Loueur Modèle Import;;;;;SUV Modèle;SUV;5;;Toute l'année 2026;2026-01-01;2026-12-31;Événement;;non;oui;340000;
+Loueur Modèle Import;;;;;SUV Modèle;SUV;5;;Toute l'année 2026;2026-01-01;2026-12-31;Transfert;;non;oui;290000;
