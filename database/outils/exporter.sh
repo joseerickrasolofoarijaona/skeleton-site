@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
 # Régénère schema_complet.sql, donnees_reference.sql et donnees_demo.sql depuis les bases en service.
+# GARDE-FOU : refuse de s'exécuter si les bases contiennent autre chose que les données de démonstration,
+# pour ne jamais publier de vraies données de partenaires.
 # Usage : bash database/outils/exporter.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MDB=${MDB:-"sudo mariadb"}
 DUMP=${DUMP:-$(command -v mariadb-dump || command -v mysqldump)}
 DUMPCMD=${DUMPCMD:-"sudo $DUMP"}
+
+HORS_H=$($MDB -N -B -e "SELECT COUNT(*) FROM honey_hotels.hotel WHERE remarques IS NULL OR remarques NOT LIKE 'Données de test%'")
+HORS_V=$($MDB -N -B -e "SELECT COUNT(*) FROM honey_vehicules.loueur WHERE remarques IS NULL OR remarques NOT LIKE 'Données de test%'")
+if [ "$HORS_H" != "0" ] || [ "$HORS_V" != "0" ]; then
+  echo "REFUS : les bases contiennent $HORS_H hôtel(s) et $HORS_V loueur(s) qui ne sont pas des données de démonstration."
+  echo "Pour ne pas publier de vraies données, rien n'a été généré."
+  exit 1
+fi
 
 tables() {
   $MDB -N -B -e "SELECT GROUP_CONCAT(TABLE_NAME ORDER BY TABLE_NAME SEPARATOR ' ') FROM information_schema.TABLES WHERE TABLE_SCHEMA='$1' AND TABLE_TYPE='BASE TABLE'"
@@ -15,9 +25,9 @@ sans() { tr ' ' '\n' | grep -vxE "$1" | tr '\n' ' '; }
 TH=$(tables honey_hotels)
 TV=$(tables honey_vehicules)
 REF_H="destination categorie_hotel equipement"
-REF_V="type_vehicule"
+REF_V="type_vehicule formule_vehicule"
 DEMO_H=$(echo "$TH" | sans "destination|categorie_hotel|equipement")
-DEMO_V=$(echo "$TV" | sans "type_vehicule")
+DEMO_V=$(echo "$TV" | sans "type_vehicule|formule_vehicule")
 
 {
   echo "-- Honey Group : structure complète des deux bases (indépendantes)."
@@ -33,7 +43,7 @@ DEMO_V=$(echo "$TV" | sans "type_vehicule")
 } > schema_complet.sql
 
 {
-  echo "-- Honey Group : listes de référence (destinations, catégories, équipements, types de véhicule)."
+  echo "-- Honey Group : listes de référence (destinations, catégories, équipements, types et formules de véhicule)."
   echo "-- Obligatoires : la base refuse les valeurs absentes de ces listes."
   echo "USE honey_hotels;"
   $DUMPCMD --no-create-info --complete-insert --insert-ignore --skip-comments --skip-add-locks honey_hotels $REF_H

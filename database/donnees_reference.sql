@@ -1,4 +1,4 @@
--- Honey Group : listes de référence (destinations, catégories, équipements, types de véhicule).
+-- Honey Group : listes de référence (destinations, catégories, équipements, types et formules de véhicule).
 -- Obligatoires : la base refuse les valeurs absentes de ces listes.
 USE honey_hotels;
 /*M!999999\- enable the sandbox mode */ 
@@ -87,8 +87,19 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 INSERT IGNORE INTO `type_vehicule` (`id`, `libelle`, `ordre`) VALUES (1,'4x4',1),
 (2,'Minibus',2),
 (3,'Berline',3),
-(4,'Autocar',4);
+(4,'Autocar',4),
+(6,'SUV',5);
 /*!40000 ALTER TABLE `type_vehicule` ENABLE KEYS */;
+COMMIT;
+SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
+
+SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
+/*!40000 ALTER TABLE `formule_vehicule` DISABLE KEYS */;
+INSERT IGNORE INTO `formule_vehicule` (`id`, `libelle`, `ordre`) VALUES (1,'Journalière en ville',1),
+(2,'Hors ville',2),
+(3,'Transfert',3),
+(4,'Événement',4);
+/*!40000 ALTER TABLE `formule_vehicule` ENABLE KEYS */;
 COMMIT;
 SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

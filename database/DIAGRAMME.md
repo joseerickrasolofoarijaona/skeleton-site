@@ -12,6 +12,7 @@ erDiagram
     HOTEL ||--o{ TYPE_CHAMBRE : contient
     HOTEL ||--o{ SAISON : definit
     HOTEL ||--o{ SUPPLEMENT_PENSION : propose
+    HOTEL ||--o{ FRAIS_HOTEL : applique
     HOTEL ||--o{ HOTEL_EQUIPEMENT : possede
     EQUIPEMENT ||--o{ HOTEL_EQUIPEMENT : decrit
     TYPE_CHAMBRE ||--o{ TARIF : possede
@@ -36,6 +37,13 @@ erDiagram
         string localisation FK
         string categorie FK
         string contact
+        string telephone
+        string email
+        decimal remise_agence_pct
+        bool petit_dejeuner_inclus
+        int petit_dejeuner_personnes_max
+        text conditions_annulation
+        text conditions_paiement
         text remarques
         bool actif
     }
@@ -73,6 +81,13 @@ erDiagram
         string type_pension
         decimal prix_supplement
     }
+    FRAIS_HOTEL {
+        int id PK
+        int id_hotel FK
+        string libelle
+        decimal montant
+        string unite
+    }
     COTATION {
         int id PK
         int id_hotel FK
@@ -89,12 +104,19 @@ erDiagram
 ```mermaid
 erDiagram
     TYPE_VEHICULE ||--o{ VEHICULE : classe
+    FORMULE_VEHICULE ||--o{ TARIF_VEHICULE : definit
     LOUEUR ||--o{ VEHICULE : propose
     LOUEUR ||--o{ SAISON_VEHICULE : definit
     VEHICULE ||--o{ TARIF_VEHICULE : possede
     SAISON_VEHICULE ||--o{ TARIF_VEHICULE : application
-    TARIF_VEHICULE ||--o{ COTATION_VEHICULE : sert_a
+    VEHICULE ||--o{ COTATION_VEHICULE : concerne
+    SAISON_VEHICULE ||--o{ COTATION_VEHICULE : periode
     TYPE_VEHICULE {
+        int id PK
+        string libelle UK
+        int ordre
+    }
+    FORMULE_VEHICULE {
         int id PK
         string libelle UK
         int ordre
@@ -105,6 +127,7 @@ erDiagram
         string nom UK
         string telephone
         string email
+        text conditions
         string localisation
         bool actif
     }
@@ -129,7 +152,10 @@ erDiagram
         int id PK
         int id_vehicule FK
         int id_saison_vehicule FK
+        int id_formule FK
         bool inclus_chauffeur
+        bool a_partir_de
+        bool tout_compris
         decimal prix_journalier
     }
     COTATION_VEHICULE {

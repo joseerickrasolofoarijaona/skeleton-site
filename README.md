@@ -3,13 +3,13 @@
 Projet de stage. L'objectif est de **centraliser les informations des hôtels partenaires et des loueurs de véhicules**
 dans deux bases de données **séparées et indépendantes**, pour retrouver rapidement un partenaire et préparer une cotation,
 sans fouiller dans des documents imprimés. Les bases sont conçues pour être **reliées au système de cotation existant**
-de l'entreprise (codes externes, vues de lecture).
+de l'entreprise, sans couplage rigide : codes externes, vues de lecture, échanges par fichiers CSV.
 
 ## Contenu du dépôt
 
     database/      les deux bases de données (cœur du projet)
         schema_complet.sql        structure des deux bases (tables, contraintes, vues)
-        donnees_reference.sql     listes obligatoires (destinations, catégories, équipements, types de véhicule)
+        donnees_reference.sql     listes obligatoires (destinations, catégories, équipements, types et formules de véhicule)
         donnees_demo.sql          données de démonstration inventées (facultatif)
         utilisateur.sql           compte MariaDB de l'application (à adapter)
         vues_cotation.sql         vues de lecture pour le système de cotation
@@ -17,7 +17,7 @@ de l'entreprise (codes externes, vues de lecture).
         MLD.md                    schéma relationnel (clés primaires et étrangères)
         DIAGRAMME.md              diagrammes entité-relation
         tests/                    tests automatiques des règles des bases et de l'installation
-        import/                   import de tarifs depuis des fichiers CSV
+        import/                   import et export de tarifs en CSV (modèles inventés)
         outils/                   génération de la documentation et des scripts
         evolutions/               historique des évolutions de la structure
     backend/       outil de consultation et de gestion (Python / Django), limité aux deux modules
@@ -36,29 +36,46 @@ Prérequis : MariaDB 10.6 ou plus, ou MySQL 8.
 
 Vérification : `bash tests/lancer_tests.sh` (tests des règles des bases).
 
+## Ce que stockent les bases
+
+- **Hôtels** : destination et catégorie (listes de référence), types de chambre, saisons, prix de la nuitée en Ariary,
+  suppléments de pension, frais obligatoires (vignette, taxe de séjour), équipements, **remise accordée aux agences**
+  (le prix agence est calculé dans la vue), petit-déjeuner inclus, conditions d'annulation et de paiement, contacts.
+- **Véhicules** : loueurs et leurs conditions (hors carburant...), flotte, types de véhicule, saisons, et prix par
+  **formule** (journalière en ville, hors ville, transfert, événement), avec « à partir de », « tout compris » et l'option chauffeur.
+- Les montants sont en **Ariary (MGA)**. L'équivalent en euros est affiché par l'outil avec un taux réglable.
+
 ## Raccordement au système de cotation
 
 - **Codes de rapprochement** : `code_externe` (facultatif, unique) sur `hotel`, `type_chambre`, `loueur` et `vehicule`.
-  C'est la clé de correspondance avec le système existant, sans lien entre les deux bases.
-- **Dates** `cree_le` et `modifie_le` sur les tables de partenaires et de tarifs : repérer ce qui a changé depuis la dernière synchronisation.
-- **Vues de lecture** (montants en Ariary, MGA) : `v_tarifs_hotel`, `v_supplements_hotel`, `v_equipements_hotel`, `v_tarifs_vehicule`.
+- **Dates** `cree_le` et `modifie_le` : repérer ce qui a changé depuis la dernière synchronisation.
+- **Vues de lecture** : `v_tarifs_hotel` (avec `prix_agence_mga`), `v_supplements_hotel`, `v_frais_hotel`, `v_equipements_hotel`, `v_tarifs_vehicule`.
+- **Échanges par fichiers** : export CSV de ces vues, import CSV de tarifs (voir ci-dessous).
+- Les tables `cotation` et `cotation_vehicule` restent facultatives : aucune dépendance obligatoire avec le système de cotation.
 
 Exemple : prix de la nuit d'une chambre à une date donnée.
 
-    SELECT hotel_nom, type_chambre, saison, prix_nuitee_mga
+    SELECT hotel_nom, type_chambre, saison, prix_nuitee_mga, prix_agence_mga
     FROM v_tarifs_hotel
     WHERE hotel_nom = 'Le Palmier Doré' AND type_chambre = 'Chambre double'
       AND '2026-10-12' BETWEEN saison_debut AND saison_fin;
 
-## Saisir les données réelles
+## Saisir et échanger des données en CSV
 
-Depuis des tableaux CSV (modèles fournis) : voir `database/import/LISEZMOI.md`. Un mode simulation vérifie tout sans rien enregistrer.
+Modèles inventés calqués sur les documents des partenaires : voir `database/import/LISEZMOI.md`.
+Le mode simulation vérifie tout sans rien enregistrer ; si une seule ligne est fausse, rien n'est enregistré.
+
+    python ../database/import/importer.py hotels_tarifs   fichier.csv --simulation
+    python ../database/import/exporter_csv.py --tous dossier_export
+
+Les fichiers réels des partenaires se placent dans `database/import/prive/`, jamais publié (`.gitignore`).
+`outils/exporter.sh` refuse de générer les scripts publics si les bases contiennent autre chose que les données de démonstration.
 
 ## L'outil de consultation (Django)
 
 Il lit et met à jour les deux bases : recherche (hôtels : destination, catégorie, équipements ; véhicules : type, loueur, période),
-fiches avec **calcul de cotation** imprimable, espace de gestion (ajout, modification, archivage, tarifs), prix en **Ariary (MGA)**
-avec l'équivalent en **euros** (taux réglé dans Gestion, Paramètres).
+fiches avec **calcul de cotation** imprimable (tarif publié, formule « journalière en ville » pour les véhicules),
+espace de gestion (ajout, modification, archivage, tarifs), prix en Ariary avec l'équivalent en euros.
 
     cd backend
     python3 -m venv venv
@@ -75,6 +92,7 @@ Prérequis : Python 3.12 ou plus ; sur Debian / Kali : `sudo apt install python3
 
 - Hôtel : prix de la nuit de chaque saison, plus le supplément de pension **par nuit et par chambre**, multiplié par le nombre de chambres.
 - Véhicule : jours entiers (premier et dernier compris), tarif avec ou sans chauffeur, multiplié par le nombre de véhicules.
+- La remise d'agence, la taxe de séjour et les autres formules de véhicule ne sont pas encore intégrées au calculateur : elles sont stockées et exposées dans les vues.
 
 ## Sécurité
 

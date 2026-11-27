@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS `cotation` (
   CONSTRAINT `fk_cot_type_chambre` FOREIGN KEY (`id_type_chambre`, `id_hotel`) REFERENCES `type_chambre` (`id`, `id_hotel`),
   CONSTRAINT `ck_cot_nuits` CHECK (`nombre_nuits` > 0),
   CONSTRAINT `ck_cot_total` CHECK (`total_calcule` >= 0)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -65,7 +65,24 @@ CREATE TABLE IF NOT EXISTS `equipement` (
   `libelle` varchar(100) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_equipement_libelle` (`libelle`)
-) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=70 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE IF NOT EXISTS `frais_hotel` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `id_hotel` int(10) unsigned NOT NULL,
+  `libelle` varchar(100) NOT NULL COMMENT 'Ex. Vignette et taxe de séjour',
+  `montant` decimal(12,2) NOT NULL COMMENT 'Montant en Ariary (MGA), non soumis à la remise',
+  `unite` varchar(20) NOT NULL DEFAULT 'nuitee' COMMENT 'nuitee, personne_nuitee ou sejour',
+  `cree_le` datetime NOT NULL DEFAULT current_timestamp(),
+  `modifie_le` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_frais_hotel_libelle` (`id_hotel`,`libelle`),
+  CONSTRAINT `fk_frais_hotel` FOREIGN KEY (`id_hotel`) REFERENCES `hotel` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `ck_frais_montant` CHECK (`montant` >= 0),
+  CONSTRAINT `ck_frais_unite` CHECK (`unite` in ('nuitee','personne_nuitee','sejour'))
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -76,6 +93,13 @@ CREATE TABLE IF NOT EXISTS `hotel` (
   `localisation` varchar(150) NOT NULL,
   `categorie` varchar(50) DEFAULT NULL,
   `contact` varchar(150) DEFAULT NULL,
+  `telephone` varchar(100) DEFAULT NULL COMMENT 'Un ou plusieurs numéros de téléphone',
+  `email` varchar(150) DEFAULT NULL COMMENT 'Adresse e-mail de réservation',
+  `remise_agence_pct` decimal(5,2) NOT NULL DEFAULT 0.00 COMMENT 'Remise accordée aux agences et tour-opérateurs, en % du tarif publié',
+  `petit_dejeuner_inclus` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 = petit-déjeuner offert dans le tarif de la chambre',
+  `petit_dejeuner_personnes_max` smallint(5) unsigned DEFAULT NULL COMMENT 'Personnes par chambre qui bénéficient du petit-déjeuner offert',
+  `conditions_annulation` text DEFAULT NULL COMMENT 'Conditions d''annulation',
+  `conditions_paiement` text DEFAULT NULL COMMENT 'Conditions de paiement',
   `remarques` text DEFAULT NULL,
   `actif` tinyint(1) NOT NULL DEFAULT 1 CHECK (`actif` in (0,1)),
   `cree_le` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Création de la ligne',
@@ -87,8 +111,9 @@ CREATE TABLE IF NOT EXISTS `hotel` (
   KEY `idx_hotel_categorie` (`categorie`),
   KEY `idx_hotel_actif` (`actif`),
   CONSTRAINT `fk_hotel_categorie` FOREIGN KEY (`categorie`) REFERENCES `categorie_hotel` (`libelle`) ON UPDATE CASCADE,
-  CONSTRAINT `fk_hotel_destination` FOREIGN KEY (`localisation`) REFERENCES `destination` (`nom`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  CONSTRAINT `fk_hotel_destination` FOREIGN KEY (`localisation`) REFERENCES `destination` (`nom`) ON UPDATE CASCADE,
+  CONSTRAINT `ck_hotel_remise` CHECK (`remise_agence_pct` >= 0 and `remise_agence_pct` <= 100)
+) ENGINE=InnoDB AUTO_INCREMENT=53 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -116,7 +141,7 @@ CREATE TABLE IF NOT EXISTS `saison` (
   UNIQUE KEY `uq_saison_id_hotel` (`id`,`id_hotel`),
   CONSTRAINT `fk_saison_hotel` FOREIGN KEY (`id_hotel`) REFERENCES `hotel` (`id`) ON DELETE CASCADE,
   CONSTRAINT `ck_saison_dates` CHECK (`date_fin` >= `date_debut`)
-) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=53 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -132,7 +157,7 @@ CREATE TABLE IF NOT EXISTS `supplement_pension` (
   UNIQUE KEY `uq_sp_id_hotel` (`id`,`id_hotel`),
   CONSTRAINT `fk_sp_hotel` FOREIGN KEY (`id_hotel`) REFERENCES `hotel` (`id`) ON DELETE CASCADE,
   CONSTRAINT `ck_sp_prix` CHECK (`prix_supplement` >= 0)
-) ENGINE=InnoDB AUTO_INCREMENT=60 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=66 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -149,7 +174,7 @@ CREATE TABLE IF NOT EXISTS `tarif` (
   CONSTRAINT `fk_tarif_saison` FOREIGN KEY (`id_saison`) REFERENCES `saison` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_tarif_type_chambre` FOREIGN KEY (`id_type_chambre`) REFERENCES `type_chambre` (`id`) ON DELETE CASCADE,
   CONSTRAINT `ck_tarif_prix` CHECK (`prix_nuitee` >= 0)
-) ENGINE=InnoDB AUTO_INCREMENT=122 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=152 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -167,7 +192,7 @@ CREATE TABLE IF NOT EXISTS `type_chambre` (
   UNIQUE KEY `uq_tc_code_externe` (`id_hotel`,`code_externe`),
   CONSTRAINT `fk_tc_hotel` FOREIGN KEY (`id_hotel`) REFERENCES `hotel` (`id`) ON DELETE CASCADE,
   CONSTRAINT `ck_tc_capacite` CHECK (`capacite` > 0)
-) ENGINE=InnoDB AUTO_INCREMENT=62 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=87 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
@@ -205,11 +230,23 @@ CREATE TABLE IF NOT EXISTS `cotation_vehicule` (
   `total_calcule` decimal(14,2) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_cv_tarif` (`id_vehicule`,`id_saison_vehicule`,`inclus_chauffeur`),
-  CONSTRAINT `fk_cv_tarif` FOREIGN KEY (`id_vehicule`, `id_saison_vehicule`, `inclus_chauffeur`) REFERENCES `tarif_vehicule` (`id_vehicule`, `id_saison_vehicule`, `inclus_chauffeur`),
+  KEY `fk_cv_saison` (`id_saison_vehicule`),
+  CONSTRAINT `fk_cv_saison` FOREIGN KEY (`id_saison_vehicule`) REFERENCES `saison_vehicule` (`id`),
+  CONSTRAINT `fk_cv_vehicule` FOREIGN KEY (`id_vehicule`) REFERENCES `vehicule` (`id`),
   CONSTRAINT `ck_cv_jours` CHECK (`nombre_jours` > 0),
   CONSTRAINT `ck_cv_vehicules` CHECK (`nombre_vehicules` > 0),
   CONSTRAINT `ck_cv_total` CHECK (`total_calcule` >= 0)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE IF NOT EXISTS `formule_vehicule` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `libelle` varchar(60) NOT NULL,
+  `ordre` smallint(5) unsigned NOT NULL DEFAULT 99,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_formule_vehicule_libelle` (`libelle`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -219,6 +256,7 @@ CREATE TABLE IF NOT EXISTS `loueur` (
   `nom` varchar(150) NOT NULL,
   `telephone` varchar(50) DEFAULT NULL,
   `email` varchar(150) DEFAULT NULL,
+  `conditions` text DEFAULT NULL COMMENT 'Conditions des tarifs (ex. hors carburant, plein/replein)',
   `localisation` varchar(150) DEFAULT NULL,
   `remarques` text DEFAULT NULL,
   `actif` tinyint(1) NOT NULL DEFAULT 1 CHECK (`actif` in (0,1)),
@@ -228,7 +266,7 @@ CREATE TABLE IF NOT EXISTS `loueur` (
   UNIQUE KEY `uq_loueur_nom` (`nom`),
   UNIQUE KEY `uq_loueur_code_externe` (`code_externe`),
   KEY `idx_loueur_actif` (`actif`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -245,7 +283,7 @@ CREATE TABLE IF NOT EXISTS `saison_vehicule` (
   KEY `idx_sv_periode` (`date_debut`,`date_fin`),
   CONSTRAINT `fk_sv_loueur` FOREIGN KEY (`id_loueur`) REFERENCES `loueur` (`id`) ON DELETE CASCADE,
   CONSTRAINT `ck_sv_dates` CHECK (`date_fin` >= `date_debut`)
-) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -253,18 +291,23 @@ CREATE TABLE IF NOT EXISTS `tarif_vehicule` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `id_vehicule` int(10) unsigned NOT NULL,
   `id_saison_vehicule` int(10) unsigned NOT NULL,
+  `id_formule` int(10) unsigned NOT NULL DEFAULT 1 COMMENT 'Formule de location (liste formule_vehicule)',
   `prix_journalier` decimal(12,2) NOT NULL,
+  `tout_compris` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 = prix annoncé tout compris',
+  `a_partir_de` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 = prix minimum (à partir de), le prix final varie',
   `inclus_chauffeur` tinyint(1) NOT NULL DEFAULT 0,
   `cree_le` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'Création de la ligne',
   `modifie_le` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp() COMMENT 'Dernière modification',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_tv_vehicule_saison_chauffeur` (`id_vehicule`,`id_saison_vehicule`,`inclus_chauffeur`),
+  UNIQUE KEY `uq_tv_vehicule_saison_formule_chauffeur` (`id_vehicule`,`id_saison_vehicule`,`id_formule`,`inclus_chauffeur`),
   KEY `fk_tv_saison` (`id_saison_vehicule`),
+  KEY `fk_tv_formule` (`id_formule`),
+  CONSTRAINT `fk_tv_formule` FOREIGN KEY (`id_formule`) REFERENCES `formule_vehicule` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `fk_tv_saison` FOREIGN KEY (`id_saison_vehicule`) REFERENCES `saison_vehicule` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_tv_vehicule` FOREIGN KEY (`id_vehicule`) REFERENCES `vehicule` (`id`) ON DELETE CASCADE,
   CONSTRAINT `ck_tv_prix` CHECK (`prix_journalier` >= 0),
   CONSTRAINT `ck_tv_chauffeur` CHECK (`inclus_chauffeur` in (0,1))
-) ENGINE=InnoDB AUTO_INCREMENT=90 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=130 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -274,7 +317,7 @@ CREATE TABLE IF NOT EXISTS `type_vehicule` (
   `ordre` smallint(5) unsigned NOT NULL DEFAULT 99,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_type_vehicule_libelle` (`libelle`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -299,7 +342,7 @@ CREATE TABLE IF NOT EXISTS `vehicule` (
   CONSTRAINT `fk_vehicule_type` FOREIGN KEY (`categorie`) REFERENCES `type_vehicule` (`libelle`) ON UPDATE CASCADE,
   CONSTRAINT `ck_vehicule_capacite` CHECK (`capacite_passagers` > 0),
   CONSTRAINT `ck_vehicule_clim` CHECK (`climatisation` in (0,1))
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
@@ -324,6 +367,8 @@ SELECT
     h.localisation                      AS destination,
     h.categorie                         AS categorie,
     h.actif                             AS hotel_actif,
+    h.remise_agence_pct                 AS remise_agence_pct,
+    h.petit_dejeuner_inclus             AS petit_dejeuner_inclus,
     tc.id                               AS type_chambre_id,
     tc.code_externe                     AS type_chambre_code_externe,
     tc.libelle                          AS type_chambre,
@@ -333,6 +378,7 @@ SELECT
     s.date_debut                        AS saison_debut,
     s.date_fin                          AS saison_fin,
     t.prix_nuitee                       AS prix_nuitee_mga,
+    ROUND(t.prix_nuitee * (100 - h.remise_agence_pct) / 100, 2) AS prix_agence_mga,
     t.modifie_le                        AS tarif_modifie_le
 FROM hotel h
 JOIN type_chambre tc ON tc.id_hotel = h.id
@@ -363,6 +409,21 @@ FROM hotel h
 JOIN hotel_equipement he ON he.id_hotel = h.id
 JOIN equipement e        ON e.id = he.id_equipement;
 
+CREATE OR REPLACE VIEW v_frais_hotel AS
+SELECT
+    h.id                                AS hotel_id,
+    CONCAT('HOT-', LPAD(h.id, 5, '0'))  AS hotel_code,
+    h.code_externe                      AS hotel_code_externe,
+    h.nom                               AS hotel_nom,
+    h.actif                             AS hotel_actif,
+    f.id                                AS frais_id,
+    f.libelle                           AS libelle,
+    f.montant                           AS montant_mga,
+    f.unite                             AS unite,
+    f.modifie_le                        AS frais_modifie_le
+FROM hotel h
+JOIN frais_hotel f ON f.id_hotel = h.id;
+
 
 
 USE honey_vehicules;
@@ -374,6 +435,7 @@ SELECT
     l.code_externe                      AS loueur_code_externe,
     l.nom                               AS loueur_nom,
     l.localisation                      AS loueur_ville,
+    l.conditions                        AS loueur_conditions,
     l.actif                             AS loueur_actif,
     v.id                                AS vehicule_id,
     CONCAT('VEH-', LPAD(v.id, 5, '0'))  AS vehicule_code,
@@ -387,10 +449,14 @@ SELECT
     sv.libelle                          AS saison,
     sv.date_debut                       AS saison_debut,
     sv.date_fin                         AS saison_fin,
+    f.libelle                           AS formule,
     tv.inclus_chauffeur                 AS inclus_chauffeur,
+    tv.a_partir_de                      AS a_partir_de,
+    tv.tout_compris                     AS tout_compris,
     tv.prix_journalier                  AS prix_journalier_mga,
     tv.modifie_le                       AS tarif_modifie_le
 FROM loueur l
 JOIN vehicule v          ON v.id_loueur = l.id
 JOIN tarif_vehicule tv   ON tv.id_vehicule = v.id
-JOIN saison_vehicule sv  ON sv.id = tv.id_saison_vehicule AND sv.id_loueur = l.id;
+JOIN saison_vehicule sv  ON sv.id = tv.id_saison_vehicule AND sv.id_loueur = l.id
+JOIN formule_vehicule f  ON f.id = tv.id_formule;

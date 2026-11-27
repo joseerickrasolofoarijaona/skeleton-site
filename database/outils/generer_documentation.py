@@ -24,6 +24,9 @@ ORDRE = {
 }
 
 TABLES = {
+    "frais_hotel": "Frais obligatoires de l'hôtel (vignette, taxe de séjour), non soumis à la remise d'agence.",
+    "formule_vehicule": "Liste de référence des formules de location (journalière en ville, hors ville, transfert, événement).",
+    "v_frais_hotel": "Vue de lecture : frais obligatoires de chaque hôtel.",
     "destination": "Liste de référence des destinations. Un hôtel ne peut être rattaché qu'à une destination de cette liste.",
     "categorie_hotel": "Liste de référence des catégories d'hôtel (étoiles).",
     "hotel": "Hôtels partenaires. Un hôtel n'est jamais supprimé : il est archivé (colonne actif).",
@@ -47,6 +50,16 @@ TABLES = {
 }
 
 COLONNES = {
+    "remise_agence_pct": "Remise accordée aux agences et tour-opérateurs, en % du tarif publié (le prix agence est calculé dans la vue).",
+    "petit_dejeuner_inclus": "1 = petit-déjeuner offert dans le tarif de la chambre.",
+    "petit_dejeuner_personnes_max": "Nombre de personnes par chambre qui bénéficient du petit-déjeuner offert.",
+    "conditions_annulation": "Conditions d'annulation.",
+    "conditions_paiement": "Conditions de paiement.",
+    "conditions": "Conditions des tarifs du loueur (ex. hors carburant, plein / replein).",
+    "a_partir_de": "1 = prix minimum (« à partir de »), le prix final varie.",
+    "tout_compris": "1 = prix annoncé tout compris.",
+    "montant": "Montant en Ariary (MGA), non soumis à la remise d'agence.",
+    "unite": "Unité du frais : nuitee, personne_nuitee ou sejour.",
     "id": "Identifiant technique (clé primaire).",
     "code_externe": "Code du partenaire dans le système de cotation existant (facultatif, unique).",
     "cree_le": "Date de création de la ligne (automatique).",
@@ -75,6 +88,8 @@ COLONNES = {
 }
 
 SPECIFIQUES = {
+    "frais_hotel.libelle": "Nom du frais (ex. Vignette et taxe de séjour).",
+    "formule_vehicule.libelle": "Formule de location (ex. Transfert).",
     "destination.nom": "Nom de la destination (ex. Nosy Be).",
     "categorie_hotel.libelle": "Catégorie (ex. 4 étoiles).",
     "hotel.nom": "Nom de l'hôtel.",
@@ -103,6 +118,9 @@ NOTES = """
 - `code_externe` (hôtel, type de chambre, loueur, véhicule) : point d'accroche avec le système de cotation existant.
 - `actif` (archivage), `equipement` et `hotel_equipement` (filtre par équipement), `cree_le` et `modifie_le`.
 - Les clés étrangères composées (id, id_hotel) garantissent qu'une cotation ne mélange pas les éléments de deux hôtels.
+- Documents réels des partenaires : `remise_agence_pct`, `petit_dejeuner_inclus`, conditions, `telephone` et `email` sur `hotel` ; table `frais_hotel` (vignette, taxe de séjour) ; le prix agence est calculé dans la vue `v_tarifs_hotel`.
+- Tarifs de véhicule par formule (`formule_vehicule` : journalière en ville, hors ville, transfert, événement), avec `a_partir_de`, `tout_compris` ; conditions du loueur.
+- `cotation_vehicule` est liée au véhicule et à la saison, sans dépendre d'une ligne de tarif précise : pas de couplage rigide avec le système de cotation.
 - Les deux bases sont indépendantes : aucune clé étrangère ne les relie.
 """
 
